@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>一片云个人图书馆</title>
+    <style>
+        body{font-family:微软雅黑; margin:40px; background:#f7f7f7;}
+        .box{background:white; padding:20px; border-radius:10px; margin-bottom:20px;}
+        table{width:100%; border-collapse:collapse; margin-top:10px;}
+        td,th{border:1px solid #ddd; padding:8px; text-align:left;}
+        th{background:#f2f2f2;}
+        input,textarea,select{width:100%; padding:6px; margin-top:4px; box-sizing:border-box;}
+        button{padding:8px 16px; background:#42a5f5; color:white; border:none; border-radius:4px; cursor:pointer;}
+    </style>
+</head>
+<body>
+    <h1>📚 一片云个人图书馆</h1>
+
+    <div class="box">
+        <h3>➕ 添加新书</h3>
+        <form action="/add" method="post">
+            <input name="name" placeholder="书名" required>
+            <input name="author" placeholder="作者" required>
+            <input name="publisher" placeholder="出版社">
+            <input name="pub_time" placeholder="出版时间">
+            <textarea name="intro" placeholder="内容简介" rows="2"></textarea>
+            <button type="submit">保存图书</button>
+        </form>
+    </div>
+
+    <div class="box">
+        <h3>📤 借书登记</h3>
+        <form action="/borrow" method="post">
+            <select name="book_id" required>
+                {% for b in books %}
+                {% if b.status == "在馆" %}
+                <option value="{{b.id}}">{{b.name}} - {{b.author}}</option>
+                {% endif %}
+                {% endfor %}
+            </select>
+            <input name="user_name" placeholder="借书人姓名" required>
+            <input name="borrow_date" placeholder="借出日期 例：2026-03-18" required>
+            <input name="return_date" placeholder="应还日期" required>
+            <button type="submit">确认借出</button>
+        </form>
+    </div>
+
+    <div class="box">
+        <h3>📖 全部图书</h3>
+        <table>
+            <tr>
+                <th>ID</th><th>书名</th><th>作者</th><th>状态</th>
+            </tr>
+            {% for b in books %}
+            <tr>
+                <td>{{b.id}}</td>
+                <td>{{b.name}}</td>
+                <td>{{b.author}}</td>
+                <td>{{b.status}}</td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+
+    <div class="box">
+        <h3>📋 借阅记录</h3>
+        <table>
+            <tr>
+                <th>借阅ID</th><th>书名</th><th>借书人</th><th>状态</th><th>操作</th>
+            </tr>
+            {% for br in borrows %}
+            <tr>
+                <td>{{br.borrow_id}}</td>
+                <td>
+                    {% for b in books %}
+                    {% if b.id == br.book_id %}{{b.name}}{% endif %}
+                    {% endfor %}
+                </td>
+                <td>{{br.user_name}}</td>
+                <td>{{br.status}}</td>
+                <td>
+                    {% if br.status == "借阅中" %}
+                    <a href="/giveback/{{br.borrow_id}}"><button>✅ 已归还</button></a>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+</body>
+</html>
