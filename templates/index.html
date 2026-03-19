@@ -4,88 +4,179 @@
     <meta charset="UTF-8">
     <title>一片云个人图书馆</title>
     <style>
-        body{font-family:微软雅黑; margin:40px; background:#f7f7f7;}
-        .box{background:white; padding:20px; border-radius:10px; margin-bottom:20px;}
-        table{width:100%; border-collapse:collapse; margin-top:10px;}
-        td,th{border:1px solid #ddd; padding:8px; text-align:left;}
-        th{background:#f2f2f2;}
-        input,textarea,select{width:100%; padding:6px; margin-top:4px; box-sizing:border-box;}
-        button{padding:8px 16px; background:#42a5f5; color:white; border:none; border-radius:4px; cursor:pointer;}
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft YaHei", sans-serif;
+        }
+        body {
+            background-color: #f5f7fa;
+            padding: 30px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .title {
+            text-align: center;
+            font-size: 32px;
+            color: #2c3e50;
+            margin-bottom: 30px;
+            font-weight: bold;
+        }
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+        }
+        .card h2 {
+            font-size: 22px;
+            color: #34495e;
+            margin-bottom: 20px;
+            border-left: 5px solid #3498db;
+            padding-left: 12px;
+        }
+        form {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        input, textarea, select {
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 15px;
+            width: 100%;
+        }
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+        button {
+            grid-column: 1/3;
+            padding: 14px;
+            background-color: #3498db;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #2980b9;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        th, td {
+            padding: 12px;
+            text-align: center;
+            border-bottom: 1px solid #eee;
+        }
+        th {
+            background-color: #f8f9fa;
+            color: #2c3e50;
+        }
+        tr:hover {
+            background-color: #fafafa;
+        }
+        .return-btn {
+            padding: 8px 14px;
+            background-color: #2ecc71;
+            color: white;
+            border: none;
+            border-radius: 5px;
+        }
     </style>
 </head>
 <body>
-    <h1>📚 一片云个人图书馆</h1>
 
-    <div class="box">
-        <h3>➕ 添加新书</h3>
-        <form action="/add" method="post">
-            <input name="name" placeholder="书名" required>
-            <input name="author" placeholder="作者" required>
-            <input name="publisher" placeholder="出版社">
-            <input name="pub_time" placeholder="出版时间">
-            <textarea name="intro" placeholder="内容简介" rows="2"></textarea>
+<div class="container">
+    <div class="title">📚 一片云个人图书馆</div>
+
+    <!-- 添加新书 -->
+    <div class="card">
+        <h2>➕ 添加新书</h2>
+        <form action="/add" method="POST">
+            <input type="text" name="title" placeholder="书名" required>
+            <input type="text" name="author" placeholder="作者" required>
+            <input type="text" name="publisher" placeholder="出版社">
+            <input type="text" name="pubdate" placeholder="出版日期">
+            <textarea name="intro" placeholder="简介"></textarea>
             <button type="submit">保存图书</button>
         </form>
     </div>
 
-    <div class="box">
-        <h3>📤 借书登记</h3>
-        <form action="/borrow" method="post">
+    <!-- 借书登记 -->
+    <div class="card">
+        <h2>📤 借书登记</h2>
+        <form action="/borrow" method="POST">
             <select name="book_id" required>
-                {% for b in books %}
-                {% if b.status == "在馆" %}
-                <option value="{{b.id}}">{{b.name}} - {{b.author}}</option>
-                {% endif %}
+                <option value="">请选择图书</option>
+                {% for book in books if book.status == '在馆' %}
+                <option value="{{ book.id }}">{{ book.title }}</option>
                 {% endfor %}
             </select>
-            <input name="user_name" placeholder="借书人姓名" required>
-            <input name="borrow_date" placeholder="借出日期 例：2026-03-18" required>
-            <input name="return_date" placeholder="应还日期" required>
+            <input type="text" name="user" placeholder="借书人姓名" required>
+            <input type="text" name="borrow_date" placeholder="借出日期" required>
+            <input type="text" name="return_date" placeholder="应还日期" required>
             <button type="submit">确认借出</button>
         </form>
     </div>
 
-    <div class="box">
-        <h3>📖 全部图书</h3>
+    <!-- 图书列表 -->
+    <div class="card">
+        <h2>📖 全部图书</h2>
         <table>
             <tr>
-                <th>ID</th><th>书名</th><th>作者</th><th>状态</th>
+                <th>ID</th>
+                <th>书名</th>
+                <th>作者</th>
+                <th>状态</th>
             </tr>
-            {% for b in books %}
+            {% for book in books %}
             <tr>
-                <td>{{b.id}}</td>
-                <td>{{b.name}}</td>
-                <td>{{b.author}}</td>
-                <td>{{b.status}}</td>
+                <td>{{ book.id }}</td>
+                <td>{{ book.title }}</td>
+                <td>{{ book.author }}</td>
+                <td>{{ book.status }}</td>
             </tr>
             {% endfor %}
         </table>
     </div>
 
-    <div class="box">
-        <h3>📋 借阅记录</h3>
+    <!-- 借阅记录 -->
+    <div class="card">
+        <h2>📋 借阅记录</h2>
         <table>
             <tr>
-                <th>借阅ID</th><th>书名</th><th>借书人</th><th>状态</th><th>操作</th>
+                <th>ID</th>
+                <th>书名</th>
+                <th>借书人</th>
+                <th>状态</th>
+                <th>操作</th>
             </tr>
-            {% for br in borrows %}
+            {% for b in borrows %}
             <tr>
-                <td>{{br.borrow_id}}</td>
+                <td>{{ b.id }}</td>
+                <td>{{ b.title }}</td>
+                <td>{{ b.user_name }}</td>
+                <td>{{ b.status }}</td>
                 <td>
-                    {% for b in books %}
-                    {% if b.id == br.book_id %}{{b.name}}{% endif %}
-                    {% endfor %}
-                </td>
-                <td>{{br.user_name}}</td>
-                <td>{{br.status}}</td>
-                <td>
-                    {% if br.status == "借阅中" %}
-                    <a href="/giveback/{{br.borrow_id}}"><button>✅ 已归还</button></a>
+                    {% if b.status == '已借出' %}
+                    <a href="/return/{{ b.id }}"><button class="return-btn">已归还</button></a>
                     {% endif %}
                 </td>
             </tr>
             {% endfor %}
         </table>
     </div>
+</div>
+
 </body>
 </html>

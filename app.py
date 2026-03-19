@@ -39,33 +39,33 @@ def index():
     return render_template('index.html', books=books, borrows=borrows)
 
 # 添加图书
-@app.route('/add', methods=['POST'])
+@app.route("/add", methods=["POST"])
 def add_book():
-    name = request.form['name']
+    books = load_books()  # 加载图书数据
+    title = request.form['title']
     author = request.form['author']
     publisher = request.form['publisher']
-    pub_time = request.form['pub_time']
+    pubdate = request.form['pubdate']
     intro = request.form['intro']
-    
-    books = load_books()
+
     new_book = {
         "id": len(books) + 1,
-        "name": name,
+        "title": title,
         "author": author,
         "publisher": publisher,
-        "pub_time": pub_time,
+        "pubdate": pubdate,
         "intro": intro,
         "status": "在馆"
     }
     books.append(new_book)
-    save_books(books)
-    return redirect(url_for('index'))
+    save_books(books)  # 注意：这里要把 books 传进去！
+    return redirect("/")
 
 # 借书
 @app.route('/borrow', methods=['POST'])
 def borrow_book():
     book_id = int(request.form['book_id'])
-    user_name = request.form['user_name']
+    user_name = request.form['user']
     borrow_date = request.form['borrow_date']
     return_date = request.form['return_date']
 
